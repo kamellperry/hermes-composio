@@ -5,13 +5,13 @@ from __future__ import annotations
 from pathlib import Path
 
 try:
-    from . import schemas, tools
+    from . import schemas, handlers as tools
 except ImportError:  # pragma: no cover
     import schemas
     # fallback individual
     import importlib
     schemas = importlib.import_module('schemas')
-    tools = importlib.import_module('tools')
+    tools = importlib.import_module('handlers')
 try:
     from .hooks import on_pre_llm_call
 except ImportError:  # pragma: no cover
