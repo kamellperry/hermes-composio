@@ -1,0 +1,19 @@
+name: composio
+version: 0.1.0
+description: "Composio connector runtime for Hermes — thin meta-tools + Codex-style Gmail/GitHub skill packs. Auth via COMPOSIO_API_KEY; connect apps with hermes composio connect."
+author: Kamell Perry
+provides_tools:
+  - composio_status
+  - composio_connections
+  - composio_connect
+  - composio_search
+  - composio_schema
+  - composio_execute
+  - composio_proxy
+provides_hooks:
+  - pre_llm_call
+requires_env:
+  - name: COMPOSIO_API_KEY
+    description: "Composio API key (personal dashboard)"
+    url: "https://platform.composio.dev"
+    secret: true

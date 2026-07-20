@@ -1,0 +1,22 @@
+{
+  "skill_name": "composio-github",
+  "evals": [
+    {
+      "id": 1,
+      "prompt": "What PRs need attention in acme/api?",
+      "expectations": [
+        "Resolves repo scope acme/api",
+        "Uses composio github tools or explains connect needed",
+        "Returns ranked attention list with reasons"
+      ]
+    },
+    {
+      "id": 2,
+      "prompt": "Why is CI red on this branch?",
+      "expectations": [
+        "Uses local gh/git for Actions logs when connector lacks them",
+        "Does not pretend composio returned full job logs without evidence"
+      ]
+    }
+  ]
+}
