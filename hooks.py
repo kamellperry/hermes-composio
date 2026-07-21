@@ -32,25 +32,52 @@ _RULES: list[tuple[tuple[str, ...], str, list[str]]] = [
     ),
 ]
 
+_BUILTIN_LABELS = {label for _, label, _ in _RULES}
+
+
+def _dynamic_rules(cfg: dict[str, Any]) -> list[tuple[tuple[str, ...], str, list[str]]]:
+    """Auto-generate rules for allowlisted toolkits beyond the built-ins.
+
+    Any slug in composio.toolkits that isn't gmail/github gets a rule:
+    keyword = the slug itself, hint = the (possibly not-yet-authored) skill
+    composio:composio-<slug>. In open mode ('*') nothing can be enumerated,
+    so only the built-in rules apply.
+    """
+    try:
+        from .policy import allowed_toolkits
+    except ImportError:  # pragma: no cover
+        from policy import allowed_toolkits
+
+    rules: list[tuple[tuple[str, ...], str, list[str]]] = []
+    for tk in allowed_toolkits(cfg):
+        if tk == "*" or tk in _BUILTIN_LABELS:
+            continue
+        rules.append(((tk,), tk, [f"composio:composio-{tk}"]))
+    return rules
+
+
+def _all_rules(cfg: dict[str, Any]) -> list[tuple[tuple[str, ...], str, list[str]]]:
+    return _RULES + _dynamic_rules(cfg)
+
 
 def _normalize(text: str) -> str:
     return f" {text.lower()} "
 
 
-def match_router(user_message: str) -> dict[str, Any] | None:
+def match_router(user_message: str, cfg: dict[str, Any] | None = None) -> dict[str, Any] | None:
     text = _normalize(user_message or "")
     if not text.strip():
         return None
+    cfg = cfg or load_composio_config()
     hits: list[str] = []
     labels: list[str] = []
-    for keywords, label, skills in _RULES:
+    for keywords, label, skills in _all_rules(cfg):
         if any(k in text for k in keywords):
             labels.append(label)
             for s in skills:
                 if s not in hits:
                     hits.append(s)
     if not hits:
-        # always include runtime skill if any toolkit hit — already handled
         return None
     if "composio:composio" not in hits:
         hits.insert(0, "composio:composio")
@@ -94,7 +121,7 @@ def on_pre_llm_call(**kwargs: Any) -> dict[str, str] | None:
                         user_message = "\n".join(parts)
                     break
 
-    match = match_router(str(user_message))
+    match = match_router(str(user_message), cfg=cfg)
     if not match:
         return None
 

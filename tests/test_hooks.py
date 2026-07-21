@@ -28,3 +28,18 @@ def test_dedupe(monkeypatch):
     b = on_pre_llm_call(user_message=msg, session_id="s1")
     assert a is not None and "context" in a
     assert b is None  # deduped
+
+
+def test_dynamic_router_rule():
+    cfg = {"toolkits": ["gmail", "github", "notion"], "router": {"enabled": True}}
+    m = match_router("can you check my notion page", cfg=cfg)
+    assert m is not None
+    assert "composio:composio-notion" in m["skills"]
+    assert "composio:composio" in m["skills"]
+
+
+def test_dynamic_router_open_mode_no_enumeration():
+    cfg = {"toolkits": ["*"], "router": {"enabled": True}}
+    # open mode can't enumerate, so only built-in rules fire
+    m = match_router("check my notion page", cfg=cfg)
+    assert m is None

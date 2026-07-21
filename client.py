@@ -14,9 +14,9 @@ try:
 except ImportError:  # pragma: no cover
     from config import load_composio_config
 try:
-    from .policy import allowed_toolkits, toolkit_allowed
+    from .policy import allowed_toolkits, open_mode, toolkit_allowed
 except ImportError:  # pragma: no cover
-    from policy import allowed_toolkits, toolkit_allowed
+    from policy import allowed_toolkits, open_mode, toolkit_allowed
 try:
     from .redaction import truncate_value
 except ImportError:  # pragma: no cover
@@ -97,11 +97,14 @@ class ComposioClient:
         tks = allowed_toolkits(self.cfg)
         kwargs: dict[str, Any] = {
             "user_id": self.user_id,
-            "toolkits": tks,
             "manage_connections": True,
             # v1 single-account mode
             "multi_account": {"enable": False},
         }
+        if not open_mode(self.cfg):
+            # Pin session to allowlisted toolkits; in open mode leave it unset
+            # so any Composio toolkit can be connected/executed.
+            kwargs["toolkits"] = tks
         return kwargs
 
     def get_session(self, force_new: bool = False):
@@ -174,7 +177,10 @@ class ComposioClient:
     def list_connections(self) -> dict[str, Any]:
         session = self.get_session()
         try:
-            details = session.toolkits(toolkits=allowed_toolkits(self.cfg), limit=50)
+            if open_mode(self.cfg):
+                details = session.toolkits(limit=50)
+            else:
+                details = session.toolkits(toolkits=allowed_toolkits(self.cfg), limit=50)
         except Exception as e:
             raise ComposioClientError(
                 f"Failed listing toolkit connections: {e}",
@@ -215,7 +221,10 @@ class ComposioClient:
             raise ComposioClientError(
                 f"Toolkit {toolkit!r} is not in the allowlist {allowed_toolkits(self.cfg)}",
                 error_type="policy_blocked",
-                recovery="Add it under composio.toolkits in config.yaml, or pick gmail/github.",
+                recovery=(
+                    "Add the slug under composio.toolkits in config.yaml, or set "
+                    "composio.toolkits: ['*'] for open mode (any Composio toolkit)."
+                ),
             )
         session = self.get_session()
         try:

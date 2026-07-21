@@ -28,3 +28,13 @@ def test_allowlist_default():
     assert "gmail" in allowed_toolkits({"toolkits": ["gmail", "github"]})
     assert toolkit_allowed("gmail", {"toolkits": ["gmail", "github"]})
     assert not toolkit_allowed("slack", {"toolkits": ["gmail", "github"]})
+
+
+def test_open_mode():
+    cfg = {"toolkits": ["*"]}
+    assert toolkit_allowed("notion", cfg)
+    assert toolkit_allowed("slack", cfg)
+    assert not toolkit_allowed("", cfg)
+    from policy import open_mode
+    assert open_mode(cfg)
+    assert not open_mode({"toolkits": ["gmail"]})

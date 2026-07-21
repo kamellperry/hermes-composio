@@ -69,10 +69,17 @@ def allowed_toolkits(cfg: dict[str, Any] | None = None) -> list[str]:
     return [str(t).strip().lower() for t in tks if str(t).strip()]
 
 
+def open_mode(cfg: dict[str, Any] | None = None) -> bool:
+    """True when the allowlist contains '*' — connect/execute any Composio toolkit."""
+    return "*" in allowed_toolkits(cfg)
+
+
 def toolkit_allowed(toolkit: str, cfg: dict[str, Any] | None = None) -> bool:
     tk = (toolkit or "").strip().lower()
     if not tk:
         return False
+    if open_mode(cfg):
+        return True
     return tk in set(allowed_toolkits(cfg))
 
 

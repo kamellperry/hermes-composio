@@ -68,7 +68,7 @@ A lightweight `pre_llm_call` keyword router injects short hints when you mention
 composio:
   user_id_strategy: profile   # profile | static
   # static_user_id: "my-id"
-  toolkits: [gmail, github]
+  toolkits: [gmail, github]   # or ['*'] for open mode: any Composio toolkit
   router:
     enabled: true
   policy:
@@ -101,9 +101,33 @@ cd /Users/kamell/Documents/Projects/agents/hermes-composio
 PYTHONPATH=. ~/.hermes/hermes-agent/venv/bin/python -m pytest tests/ -q
 ```
 
-## Adding another toolkit
+## Connecting another service
+
+Two paths:
+
+```bash
+# A. Open mode (recommended for personal use) — one-time:
+#    set composio.toolkits: ['*'] in ~/.hermes/config.yaml
+hermes composio connect notion      # any Composio slug works
+# restart session, done — search/execute work for it immediately
+
+# B. Locked allowlist:
+#    add the slug to composio.toolkits, restart, connect
+```
+
+## Skill packs for new services
+
+Nothing is fully auto-generated — Codex quality is authored workflow prose, not schemas. The loop:
+
+1. `hermes composio new-pack notion` — scaffolds umbrella SKILL.md + tool-map reference with FILL markers
+2. Restart the session — the pack registers, and the router now hints `composio:composio-notion` whenever "notion" is mentioned (once the slug is in the allowlist)
+3. Do a few real tasks, then have the agent codify what worked into the FILL markers
 
 See `docs/SKILL_AUTHORING.md` and `skills/composio/references/adding-a-toolkit-pack.md`.
+
+## Versioning
+
+SemVer. `plugin.yaml` + `pyproject.toml` bump together, git tags `vX.Y.Z`, see `CHANGELOG.md`.
 
 ## License
 

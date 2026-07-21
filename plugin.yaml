@@ -1,6 +1,6 @@
 name: composio
-version: 0.1.0
-description: "Composio connector runtime for Hermes — thin meta-tools + Codex-style Gmail/GitHub skill packs. Auth via COMPOSIO_API_KEY; connect apps with hermes composio connect."
+version: 0.2.0
+description: "Composio connector runtime for Hermes — thin meta-tools + Codex-style skill packs (Gmail/GitHub built in, any toolkit via open mode). Auth via COMPOSIO_API_KEY; connect apps with hermes composio connect."
 author: Kamell Perry
 provides_tools:
   - composio_status

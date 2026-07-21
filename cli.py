@@ -5,6 +5,7 @@ from __future__ import annotations
 import argparse
 import json
 import sys
+from pathlib import Path
 
 
 def setup_parser(parser: argparse.ArgumentParser) -> None:
@@ -21,6 +22,9 @@ def setup_parser(parser: argparse.ArgumentParser) -> None:
 
     p_search = sub.add_parser("search", help="Search tools")
     p_search.add_argument("query")
+
+    p_new = sub.add_parser("new-pack", help="Scaffold a Codex-style skill pack for a toolkit")
+    p_new.add_argument("toolkit", help="Toolkit slug (e.g. notion, slack, googlecalendar)")
 
     parser.set_defaults(func=main)
 
@@ -101,6 +105,12 @@ def main(args: argparse.Namespace) -> int:
             out = client.search(args.query)
             print(json.dumps(out, indent=2, default=str))
             return 0
+
+        if cmd == "new-pack":
+            from .scaffold import scaffold_skill_pack
+            out = scaffold_skill_pack(args.toolkit, Path(__file__).parent)
+            print(json.dumps(out, indent=2, default=str))
+            return 0 if out.get("success") else 1
 
         print(f"Unknown command: {cmd}", file=sys.stderr)
         return 2
